@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Tareas Avanzada</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Poppins', Arial, sans-serif;    
+        max-width: 600px;
+        margin: 50px auto;
+        padding: 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+    }
+    
+    .container {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    h1 {
+        color: #667eea;
+        text-align: center;
+        margin-bottom: 10px;
+        font-size: 2.2em;
+    }
+
+    .subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 30px;
+        font-size: 0.9em;
+    }
+
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-bottom: 25px;
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 15px;
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    .stat-number {
+        display: block;
+        font-size: 1.8em;
+        font-weight: bold;
+    }
+
+    .stat-label {
+        font-size: 0.75em;
+        opacity: 0.9;
+    }
+    
+    .input-container {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+    
+    #taskInput {
+        flex: 1;
+        padding: 12px 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 16px;
+        font-family: 'Poppins', sans-serif;
+        outline: none;
+        transition: all 0.3s;
+    }
+    
+    #taskInput:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 10px rgba(102, 126, 234, 0.2);
+    }
+    
+    #addBtn {
+        padding: 12px 30px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 600;
+        font-family: 'Poppins', sans-serif;
+        transition: all 0.3s;
+    }
+    
+    #addBtn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .filters {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        justify-content: center;
+    }
+
+    .filter-btn {
+        padding: 8px 20px;
+        background: #f0f0f0;
+        border: 2px solid transparent;
+        border-radius: 20px;
+        cursor: pointer;
+        font-family: 'Poppins', sans-serif;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.3s;
+        color: #666;
+    }
+
+    .filter-btn:hover {
+        background: #e0e0e0;
+    }
+
+    .filter-btn.active {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border-color: #667eea;
+    }
+    
+    .task-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 15px;
+        margin-bottom: 10px;
+        background-color: #f9f9f9;
+        border-radius: 12px;
+        border-left: 4px solid #667eea;
+        transition: all 0.3s;
+        animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    .task-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .task-item.completed {
+        border-left-color: #4CAF50;
+        background-color: #f1f8f4;
+    }
+
+    .checkbox {
+        width: 24px;
+        height: 24px;
+        border: 2px solid #667eea;
+        border-radius: 6px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: all 0.3s;
+    }
+
+    .task-item.completed .checkbox {
+        background: #4CAF50;
+        border-color: #4CAF50;
+    }
+
+    .checkbox::after {
+        content: '✓';
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        display: none;
+    }
+
+    .task-item.completed .checkbox::after {
+        display: block;
+    }
+    
+    .task-text {
+        flex: 1;
+        font-size: 16px;
+        color: #333;
+        word-break: break-word;
+    }
+
+    .task-item.completed .task-text {
+        text-decoration: line-through;
+        color: #999;
+    }
+
+    .task-input-edit {
+        flex: 1;
+        padding: 8px 12px;
+        border: 2px solid #667eea;
+        border-radius: 8px;
+        font-size: 16px;
+        font-family: 'Poppins', sans-serif;
+        outline: none;
+    }
+
+    .task-actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    .action-btn {
+        background: transparent;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        font-family: 'Poppins', sans-serif;
+        transition: all 0.3s;
+    }
+
+    .edit-btn {
+        color: #667eea;
+    }
+
+    .edit-btn:hover {
+        background: #f0f0ff;
+    }
+
+    .save-btn {
+        color: #4CAF50;
+    }
+
+    .save-btn:hover {
+        background: #f1f8f4;
+    }
+
+    .cancel-btn {
+        color: #ff9800;
+    }
+
+    .cancel-btn:hover {
+        background: #fff8f0;
+    }
+    
+    .delete-btn {
+        color: #f44336;
+    }
+
+    .delete-btn:hover {
+        background: #fff5f5;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #999;
+    }
+
+    .empty-state-icon {
+        font-size: 4em;
+        margin-bottom: 15px;
+        opacity: 0.5;
+    }
+
+    .empty-state-text {
+        font-size: 1.1em;
+        color: #666;
+    }
+
+    .clear-completed {
+        width: 100%;
+        padding: 12px;
+        background: #f44336;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-family: 'Poppins', sans-serif;
+        font-weight: 600;
+        margin-top: 20px;
+        transition: all 0.3s;
+    }
+
+    .clear-completed:hover {
+        background: #da190b;
+        transform: translateY(-2px);
+    }
+
+    .clear-completed:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Mi Lista de Tareas</h1>
+        <p class="subtitle">Organiza tu día de manera efectiva</p>
+
+        <div class="stats">
+            <div class="stat-card">
+                <span class="stat-number" id="totalCount">0</span>
+                <span class="stat-label">Total</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="completedCount">0</span>
+                <span class="stat-label">Completadas</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-number" id="pendingCount">0</span>
+                <span class="stat-label">Pendientes</span>
+            </div>
+        </div>
+
+        <div class="input-container">
+            <input type="text" id="taskInput" placeholder="Escribe una tarea...">
+            <button id="addBtn">Añadir</button>
+        </div>
+
+        <div class="filters">
+            <button class="filter-btn active" data-filter="all">Todas</button>
+            <button class="filter-btn" data-filter="pending">Pendientes</button>
+            <button class="filter-btn" data-filter="completed">Completadas</button>
+        </div>
+
+        <div id="taskList"></div>
+
+        <button class="clear-completed" id="clearCompletedBtn">🗑️ Eliminar Completadas</button>
+    </div>
+
+    <script>
+        // 1. Array para guardar tareas (cada tarea es un objeto)
+        let tasks = [];
+        let currentFilter = 'all';
+        let editingTaskId = null;
+
+        // 2. Seleccionar elementos del DOM
+        const taskInput = document.getElementById('taskInput');
+        const addBtn = document.getElementById('addBtn');
+        const taskList = document.getElementById('taskList');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const clearCompletedBtn = document.getElementById('clearCompletedBtn');
+
+        // 3. Cargar tareas del localStorage al iniciar
+        function loadTasks() {
+            const savedTasks = localStorage.getItem('tasks');
+            if (savedTasks) {
+                tasks = JSON.parse(savedTasks);
+            }
+            renderTasks();
+        }
+
+        // 4. Guardar tareas en localStorage
+        function saveTasks() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+
+        // 5. Función para añadir tarea
+        function addTask() {
+            const taskText = taskInput.value.trim();
+            
+            if (taskText === '') {
+                alert('Por favor escribe una tarea');
+                return;
+            }
+            
+            // Crear objeto de tarea
+            const newTask = {
+                id: Date.now(),
+                text: taskText,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+            
+            tasks.push(newTask);
+            taskInput.value = '';
+            taskInput.focus();
+            
+            saveTasks();
+            renderTasks();
+        }
+
+        // 6. Función para alternar estado completado
+        function toggleComplete(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        // 7. Función para eliminar tarea
+        function deleteTask(id) {
+            if (confirm('¿Estás seguro de eliminar esta tarea?')) {
+                tasks = tasks.filter(t => t.id !== id);
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        // 8. Función para iniciar edición
+        function startEdit(id) {
+            editingTaskId = id;
+            renderTasks();
+        }
+
+        // 9. Función para guardar edición
+        function saveEdit(id, newText) {
+            const text = newText.trim();
+            if (text === '') {
+                alert('La tarea no puede estar vacía');
+                return;
+            }
+            
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.text = text;
+                editingTaskId = null;
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        // 10. Función para cancelar edición
+        function cancelEdit() {
+            editingTaskId = null;
+            renderTasks();
+        }
+
+        // 11. Función para filtrar tareas
+        function getFilteredTasks() {
+            switch(currentFilter) {
+                case 'completed':
+                    return tasks.filter(t => t.completed);
+                case 'pending':
+                    return tasks.filter(t => !t.completed);
+                default:
+                    return tasks;
+            }
+        }
+
+        // 12. Función para actualizar estadísticas
+        function updateStats() {
+            const total = tasks.length;
+            const completed = tasks.filter(t => t.completed).length;
+            const pending = total - completed;
+
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('pendingCount').textContent = pending;
+
+            // Habilitar/deshabilitar botón de limpiar completadas
+            clearCompletedBtn.disabled = completed === 0;
+        }
+
+        // 13. Función para renderizar todas las tareas
+        function renderTasks() {
+            taskList.innerHTML = '';
+            const filteredTasks = getFilteredTasks();
+            
+            updateStats();
+
+            // Mostrar mensaje si no hay tareas
+            if (filteredTasks.length === 0) {
+                const emptyMessage = currentFilter === 'all' 
+                    ? '✨ No hay tareas. ¡Añade una para empezar!'
+                    : currentFilter === 'completed'
+                    ? '📋 No hay tareas completadas aún'
+                    : '🎉 ¡No hay tareas pendientes!';
+
+                taskList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">${currentFilter === 'completed' ? '📋' : currentFilter === 'pending' ? '🎉' : '✨'}</div>
+                        <div class="empty-state-text">${emptyMessage}</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Crear elementos para cada tarea
+            filteredTasks.forEach(task => {
+                const taskItem = document.createElement('div');
+                taskItem.className = `task-item ${task.completed ? 'completed' : ''}`;
+                
+                // Si está en modo edición
+                if (editingTaskId === task.id) {
+                    taskItem.innerHTML = `
+                        <input type="text" class="task-input-edit" value="${task.text}" id="edit-input-${task.id}">
+                        <div class="task-actions">
+                            <button class="action-btn save-btn" onclick="saveEdit(${task.id}, document.getElementById('edit-input-${task.id}').value)">Guardar</button>
+                            <button class="action-btn cancel-btn" onclick="cancelEdit()">Cancelar</button>
+                        </div>
+                    `;
+                    
+                    // Enfocar el input y seleccionar texto
+                    setTimeout(() => {
+                        const input = document.getElementById(`edit-input-${task.id}`);
+                        input.focus();
+                        input.select();
+                        
+                        // Permitir guardar con Enter
+                        input.addEventListener('keypress', (e) => {
+                            if (e.key === 'Enter') {
+                                saveEdit(task.id, input.value);
+                            }
+                        });
+                        
+                        // Cancelar con Escape
+                        input.addEventListener('keydown', (e) => {
+                            if (e.key === 'Escape') {
+                                cancelEdit();
+                            }
+                        });
+                    }, 0);
+                } else {
+                    // Modo normal
+                    taskItem.innerHTML = `
+                        <div class="checkbox" onclick="toggleComplete(${task.id})"></div>
+                        <span class="task-text">${task.text}</span>
+                        <div class="task-actions">
+                            <button class="action-btn edit-btn" onclick="startEdit(${task.id})">✏️ Editar</button>
+                            <button class="action-btn delete-btn" onclick="deleteTask(${task.id})">🗑️</button>
+                        </div>
+                    `;
+                }
+                
+                taskList.appendChild(taskItem);
+            });
+        }
+
+        // 14. Event listener para el botón añadir
+        addBtn.addEventListener('click', addTask);
+
+        // 15. Permitir añadir con Enter
+        taskInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+
+        // 16. Event listeners para filtros
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                renderTasks();
+            });
+        });
+
+        // 17. Event listener para limpiar completadas
+        clearCompletedBtn.addEventListener('click', () => {
+            if (confirm('¿Eliminar todas las tareas completadas?')) {
+                tasks = tasks.filter(t => !t.completed);
+                saveTasks();
+                renderTasks();
+            }
+        });
+
+        // 18. Cargar tareas al iniciar
+        loadTasks();
+    </script>
+</body>
+</html>
